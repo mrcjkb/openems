@@ -292,8 +292,8 @@ public class OperatingSystemDebianSystemd implements OperatingSystem {
 		final var result = new CompletableFuture<ExecuteSystemRestartResponse>();
 		var sc = new SystemCommand(//
 				switch (request.type) { // actual command string
-				case HARD -> "/usr/bin/systemctl reboot -i"; // "-i" is for "ignore inhibitors and users"
-				case SOFT -> "/usr/bin/systemctl restart openems";
+				case HARD -> "systemctl reboot -i"; // "-i" is for "ignore inhibitors and users"
+				case SOFT -> "systemctl restart openems";
 				}, //
 				false, // runInBackground
 				5, // timeoutSeconds
@@ -311,21 +311,21 @@ public class OperatingSystemDebianSystemd implements OperatingSystem {
 			if (sc.username().isPresent() && sc.password().isPresent()) {
 				// Authenticate with user and password
 				proc = getRuntime().exec(new String[] { //
-						"/bin/bash", "-c", "--", //
+						"bash", "-c", "--", //
 						"echo " + sc.password().get() + " | " //
-								+ " /usr/bin/sudo -Sk -p '' -u \"" + sc.username().get() + "\" -- " //
+								+ " sudo -Sk -p '' -u \"" + sc.username().get() + "\" -- " //
 								+ sc.command() });
 			} else if (sc.password().isPresent()) {
 				// Authenticate with password (user must have 'sudo' permissions)
 				proc = getRuntime().exec(new String[] { //
-						"/bin/bash", "-c", "--", //
+						"bash", "-c", "--", //
 						"echo " + sc.password().get() + " | " //
-								+ " /usr/bin/sudo -Sk -p '' -- " //
+								+ " sudo -Sk -p '' -- " //
 								+ sc.command() });
 			} else {
 				// No authentication: run as current user
 				proc = getRuntime().exec(new String[] { //
-						"/bin/bash", "-c", "--", sc.command() });
+						"bash", "-c", "--", sc.command() });
 			}
 
 			// get stdout and stderr
